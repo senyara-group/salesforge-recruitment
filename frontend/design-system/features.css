@@ -75,7 +75,10 @@
 .card-identity-tags { display: none; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 .card-top-tag { font-size: 12px; font-weight: 600; color: var(--ink3); }
 .card-top-tag.has-it { color: var(--gt); }
-.card-body { flex: 1; min-width: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+/* Le corps défile à l’intérieur de la carte (comme .cand-body) : la carte garde sa taille et
+   ses blocs ne se compriment plus les uns sur les autres. */
+.card-body { flex: 1; min-width: 0; min-height: 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: thin; }
+.card-body > * { flex-shrink: 0; }
 .card-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
 .card-salary { display: flex; flex-direction: column; gap: 2px; }
 .card-sal-v { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 700; }
