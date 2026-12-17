@@ -1,5 +1,6 @@
 [phases.setup]
-nixPkgs = ["nodejs_22"]
+# ffmpeg-headless : compression 720p et vignette des pitchs vidéo (utils/pitchVideo.js).
+nixPkgs = ["nodejs_22", "ffmpeg-headless"]
 # This revision supplies Node 22.14.0; independent of root package.json detection.
 nixpkgsArchive = "e6f23dc08d3624daab7094b701aa3954923c6bbb"
 

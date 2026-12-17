@@ -178,6 +178,8 @@ Feuille ancrée en bas sur mobile, boîte centrée dès 720 px. Variante large :
 | Messagerie | `.messages-workspace` > `.conversations-panel` (`.msg-th`) + `.conversation-panel` (`.chat-*`, `.bubble`) |
 | Profil | `.profile-hero` (`.ph-*`), `.profile-edit-panel`, `.profile-layout`, `.comp-*`, `.prefs-block` |
 | Formules | `.pricing-hd`, `.plans-row` > `.plan-card(.pop/.dk/.active-plan)` > `.pc-*` |
+| Couleur DISC | `[data-disc="R/J/V/B"]` (pose `--disc`), `.disc-dot`, `.disc-badge`, `.disc-summary`, `.disc-note`, `.disc-profile` (`.disc-profile-hd`, `.disc-traits`), `.disc-actions` ; test : `.disc-legend`, `.disc-opts` > `.disc-opt(.is-plus/.is-moins)` > `.disc-picks` > `.disc-pick.is-plus/.is-moins(.on)` ; barres : `.adn-row[data-disc]`. Conteneurs du test : `.deep-adn-*` réutilisés |
+| Pitch vidéo | `.pv-wrap`, `.pv-player`, `.pv-meta`, `.pv-locked` (« disponible après le match »), enregistreur `.pv-stage` > `video(.is-mirrored)` + `.pv-timer(.on)` + `.pv-prompt` ; `fieldset.prefs-block` + `legend.prefs-label` |
 
 ### Espace recruteur (`features.css`)
 

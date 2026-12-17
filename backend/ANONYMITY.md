@@ -63,3 +63,10 @@ Le snapshot reste stocké en base et sert toujours au pipeline (CV de candidatur
 Rien n'est modifié en base.
 
 Tests : `test/recruiterPrivacy.test.js`, `test/jobSectorConsistency.test.js` (Lot 7.1).
+
+## Pitch vidéo et couleur DISC
+
+La couleur DISC est une donnée professionnelle : elle reste visible sur la carte d'un
+profil anonyme. Le pitch vidéo montre le visage : pour un profil anonyme, le deck
+sourcing n'envoie jamais de lien vers la vidéo (`pitch_video.state = 'after_match'`),
+quel que soit le réglage de visibilité choisi par le candidat.

@@ -40,6 +40,12 @@
   --pu: #6830D0; --put: #5223AD; --pus: #F0EBFD; --pum: #D9CCF7;  /* ADN, premium */
   --stage-contact: #0E7490;  /* étape « Contactés » du pipeline recruteur */
   --stage-offer: #4338CA;    /* étape « Propositions » du pipeline recruteur */
+  /* Couleurs du questionnaire DISC (spécification du 14/12/2026) : pastilles et barres uniquement,
+     jamais pour du texte (contraste insuffisant sur blanc pour le jaune et le vert). */
+  --disc-r: #E5322D;  /* Rouge · Le Chasseur */
+  --disc-j: #F2B84B;  /* Jaune · Le Connecteur */
+  --disc-v: #2BD46A;  /* Vert · Le Fidélisateur */
+  --disc-b: #3B6BFF;  /* Bleu · L’Expert */
 
   /* --- Typographie --- */
   --font-display: 'Sora', Inter, sans-serif;  /* titres, chiffres */
@@ -71,6 +77,8 @@
   --bottombar-h: 72px;    /* barre basse (mobile) */
   --content-max: 1600px;  /* largeur maximale du contenu d’une page */
   --tap: 44px;            /* hauteur minimale d’une cible tactile */
+  --video-max-h: 520px;   /* hauteur maximale d’un lecteur de pitch vidéo (format portrait) */
+  --video-card-max-h: 300px; /* lecteur de pitch vidéo dans une carte de swipe */
 
   /* --- Superpositions --- */
   --z-topbar: 60; --z-nav: 50; --z-panel: 80; --z-overlay: 100;
