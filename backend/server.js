@@ -14,7 +14,8 @@ app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('X-Frame-Options', 'SAMEORIGIN');
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  // Caméra et micro : uniquement pour le pitch vidéo candidat, sur le site lui-même.
+  res.set('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
   if (req.headers['x-forwarded-proto'] === 'https') res.set('Strict-Transport-Security', 'max-age=15552000');
   next();
 });
@@ -65,6 +66,8 @@ app.use('/api/stripe', require('./routes/stripe'));
 app.use('/api/ai', require('./routes/ai'));
 app.use('/api/assistant', require('./routes/assistant'));
 app.use('/api/adn-approfondi', require('./routes/deepAdn'));
+app.use('/api/disc', require('./routes/disc'));
+app.use('/api/pitch-video', require('./routes/pitchVideo'));
  
 // Doit etre place APRES toutes les routes, mais avant tout autre gestionnaire
 // d'erreurs personnalise : capture les erreurs non gerees et les envoie a Sentry.

@@ -84,6 +84,14 @@
       </div>
       <button class="btn bo bsm" type="button" onclick="document.getElementById('avatar-file-prof').click()">Ajouter</button>
     </div>
+    <div class="photo-nudge" id="video-nudge" hidden>
+      <div class="photo-nudge-ico"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+      <div class="photo-nudge-txt">
+        <div class="photo-nudge-t sf">Ajoute ton pitch vidéo</div>
+        <div class="photo-nudge-s">Montre comment tu parles, pas seulement ce que tu as fait. 60 secondes pour te présenter.</div>
+      </div>
+      <button class="btn bo bsm" type="button" onclick="go('profile');openPitchRecorder()">Ajouter</button>
+    </div>
     <div class="next-action" id="home-next-action" onclick="go('test')">
       <div class="next-action-copy"><span class="next-action-label">Prochaine action</span><strong class="sf" id="home-next-title">Découvrez votre profil commercial</strong><span id="home-next-copy">Répondez à quelques questions pour identifier vos forces, votre style de vente et enrichir votre profil.</span></div>
       <button class="btn bp bsm" id="home-next-button" type="button">Faire mon évaluation</button>
@@ -117,6 +125,9 @@
     <div class="coaching-tools">
       <article class="tool-row" onclick="go('test')">
         <div class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg></div><div class="tool-copy"><div class="tool-eyebrow">Évaluation</div><h2 class="sf">Test ADN Commercial</h2><p>Identifiez votre profil et vos axes commerciaux à partir du questionnaire existant.</p></div><span class="tool-action">Accéder au test</span>
+      </article>
+      <article class="tool-row" onclick="go('disc')" tabindex="0" role="link" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('disc')}">
+        <div class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="8" cy="16" r="4"/><circle cx="16" cy="16" r="4"/></svg></div><div class="tool-copy"><div class="tool-eyebrow">Style de communication</div><h2 class="sf">Ma couleur DISC</h2><p>24 questions, environ 5 minutes, pour découvrir ta couleur dominante et l’afficher sur ton profil.</p></div><span class="tool-action">Passer le test</span>
       </article>
       <article class="tool-row" onclick="go('adn-deep')" tabindex="0" role="link" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('adn-deep')}">
         <div class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div><div class="tool-copy"><div class="tool-eyebrow">Carrière</div><h2 class="sf">ADN approfondi</h2><p>Explorez votre fonctionnement commercial à travers 48 situations concrètes, sans impact sur votre matching.</p></div><span class="tool-action">Découvrir</span>
@@ -497,6 +508,13 @@
   </div>
 </div>
 
+<div id="p-disc" class="page">
+  <div class="sec deep-adn-shell">
+    <div class="page-heading"><div class="page-heading-title-row"><button class="page-back-btn" type="button" onclick="goBack()" aria-label="Retour"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><div><div class="page-kicker">Style de communication</div><h1 class="page-title sf">Ma couleur DISC</h1><p class="page-intro">Rouge, Jaune, Vert ou Bleu : ta façon de communiquer et de vendre.</p></div></div></div>
+    <div id="disc-state" class="deep-adn-state" aria-live="polite"><div class="loading-state"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
 <!-- MESSAGES -->
 <div id="p-messages" class="page">
   <div class="sec messages-page">
@@ -671,6 +689,15 @@
       </div>
       <div class="adn-bars" id="prof-adn"><div class="loading-state">Passez le test ADN</div></div>
     </div>
+    <section class="card-sec" id="prof-disc-card">
+      <div class="card-sec-hd"><div class="card-sec-t sf">Ma couleur DISC</div></div>
+      <div id="prof-disc"><div class="loading-state"><div class="spinner"></div></div></div>
+    </section>
+    <section class="card-sec" id="prof-video-card">
+      <div class="card-sec-hd"><div class="card-sec-t sf">Pitch vidéo</div><span class="chip" id="prof-video-chip" hidden></span></div>
+      <div id="prof-video"><div class="loading-state"><div class="spinner"></div></div></div>
+      <input type="file" id="video-file-prof" hidden accept="video/mp4,video/quicktime,.mp4,.mov" onchange="importPitchVideo(this)">
+    </section>
     <section class="card-sec profile-checklist-card" id="prof-checklist-card">
       <div class="card-sec-hd"><div class="card-sec-t sf">Compléter mon profil</div></div>
       <div class="profile-progress">
@@ -1052,6 +1079,48 @@
   </div>
 </div>
 
+<div class="overlay" id="video-ov" onclick="if(event.target===this)closePitchRecorder()">
+  <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="video-ov-title">
+    <div class="sh-handle"></div>
+    <div class="card-sec-hd"><div class="card-sec-t sf" id="video-ov-title">Mon pitch vidéo</div><span class="chip" id="pv-step-chip">Étape 1 / 2</span></div>
+    <div id="pv-record-step">
+      <div class="pv-wrap">
+        <p class="disc-note">Montre comment tu parles, pas seulement ce que tu as fait. 60 secondes pour te présenter.</p>
+        <div class="pv-stage">
+          <video id="pv-live" class="is-mirrored" autoplay muted playsinline></video>
+          <span class="pv-timer" id="pv-timer"><span class="chip-dot"></span><span id="pv-timer-v">0:00 / 1:00</span></span>
+          <div class="pv-prompt" id="pv-prompt" hidden><small id="pv-prompt-n">Question 1 / 3</small><span id="pv-prompt-t"></span></div>
+        </div>
+        <div class="form-feedback" id="pv-record-feedback" role="status"></div>
+        <div class="sh-actions">
+          <button class="btn bp blk" id="pv-rec-btn" type="button" onclick="togglePitchRecording()">Démarrer l’enregistrement</button>
+          <button class="btn bo blk" type="button" onclick="document.getElementById('video-file-prof').click()">Importer une vidéo (MP4, MOV)</button>
+        </div>
+      </div>
+    </div>
+    <div id="pv-review-step" hidden>
+      <div class="pv-wrap">
+        <video id="pv-review" class="pv-player" controls playsinline preload="metadata"></video>
+        <div class="pv-meta" id="pv-review-meta"></div>
+        <fieldset class="prefs-block">
+          <legend class="prefs-label">Qui peut voir ta vidéo ?</legend>
+          <div class="form-chips" id="pv-visibility">
+            <button class="form-chip" type="button" data-visibility="all" onclick="pickPitchVisibility('all')">Tous les recruteurs</button>
+            <button class="form-chip on" type="button" data-visibility="after_match" onclick="pickPitchVisibility('after_match')">Seulement après un match</button>
+          </div>
+        </fieldset>
+        <label class="form-label"><input type="checkbox" id="pv-consent" onchange="refreshPitchSend()">J’accepte que ma vidéo soit visible par les recruteurs sur SwipSales, selon le réglage de visibilité que j’ai choisi. Je peux la supprimer à tout moment.</label>
+        <div class="form-feedback" id="pv-review-feedback" role="status"></div>
+        <div class="sh-actions">
+          <button class="btn bp blk" id="pv-send-btn" type="button" onclick="sendPitchVideo()" disabled>Envoyer mon pitch</button>
+          <button class="btn bo blk" type="button" onclick="redoPitchVideo()">Refaire la vidéo</button>
+        </div>
+      </div>
+    </div>
+    <button class="btn bg blk" type="button" onclick="closePitchRecorder()">Fermer</button>
+  </div>
+</div>
+
 <div class="toast" id="toast">Action réalisée</div>
 <script src="../commune-autocomplete.js"></script>
 <script>
@@ -1272,7 +1341,7 @@ function adn(axes) {
 }
 function cChip(s) { return {vu:'chip-b',envoyee:'chip-g',nouveau:'chip-g',contacte:'chip-a',repondu:'chip-a',entretien:'chip-pu',offre:'chip-g',embauche:'chip-g',refusee:'chip-r',retiree:'chip-r'}[s]||'chip-b'; }
 function initials(text='') { return text.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase() || 'SF'; }
-const APP_PAGES = ['home','swipe','coaching','candidatures','test','adn-deep','messages','profile','cv','coach','account','pricing'];
+const APP_PAGES = ['home','swipe','coaching','candidatures','test','adn-deep','disc','messages','profile','cv','coach','account','pricing'];
 // Pile de navigation interne (sous-pages avec bouton retour). Alimentee par go()
 // uniquement lors d'une navigation app (pas lors d'un popstate ou d'un chargement
 // direct), pour que "retour" reflete un enchainement de pages reellement visitees
@@ -1434,7 +1503,7 @@ function go(p, options = {}) {
   const pg = document.getElementById('p-' + p), nb = document.getElementById('nav-' + p);
   if (pg) pg.classList.add('on'); if (nb) nb.classList.add('on');
   window.scrollTo(0, 0);
-  const m = {home:loadHome, swipe:loadOffres, candidatures:loadCandidatures, test:loadAdnConsent, 'adn-deep':loadDeepAdn, messages:loadMessages, profile:loadProfile, cv:loadCVTool, coach:loadCoach, account:loadProfile, coaching:loadCoaching, pricing:renderPlans};
+  const m = {home:loadHome, swipe:loadOffres, candidatures:loadCandidatures, test:loadAdnConsent, 'adn-deep':loadDeepAdn, disc:loadDisc, messages:loadMessages, profile:loadProfile, cv:loadCVTool, coach:loadCoach, account:loadProfile, coaching:loadCoaching, pricing:renderPlans};
   if (m[p]) m[p]();
   if (ui && p !== 'messages') refreshMessageBadge();
   if (ui && options.history !== false) syncPageHistory(p, options.replaceHistory);
@@ -1495,6 +1564,7 @@ function applyHomeGreeting(preferred) {
 async function loadHome() {
   if (!USER) return;
   applyHomeGreeting(USER.prenom);
+  refreshVideoNudge();
   try {
     const [profil, stats, cands] = await Promise.all([
       api('GET', '/candidats/profil'),
@@ -2235,6 +2305,496 @@ function renderDeepAdnResult(assessment) {
   const result = assessment?.result;
   if (!result?.blocks) return loadDeepAdn();
   root.innerHTML = `<div class="deep-adn-result"><div class="sec-hd"><div><div class="page-kicker">Restitution</div><h2 class="sf">Votre profil approfondi</h2></div><span class="chip chip-g"><span class="chip-dot"></span>Complété</span></div>${result.blocks.map(block => `<div class="adn-row"><div class="adn-l"><strong>${esc(block.label)}</strong><small>${esc(block.profile)}</small></div><div class="adn-tr"><div class="adn-f" style="width:${Number(block.score) || 0}%"></div></div><div class="adn-s sf">${Number(block.score) || 0}</div></div>`).join('')}${result.consistency?.message ? `<p class="form-feedback on">${esc(result.consistency.message)}</p>` : ''}<p class="deep-adn-privacy">Ces résultats sont personnels et ne sont pas utilisés pour votre matching ou présentés aux recruteurs.</p><button class="btn bo" type="button" onclick="go('coaching')">Retour aux outils</button></div>`;
+}
+
+// ------------------------------------------------------------
+// QUESTIONNAIRE DISC EN COULEURS (textes de la spécification, mot pour mot)
+// ------------------------------------------------------------
+const DISC_INFO_TEXT = 'Ce questionnaire décrit ton style de communication et de vente selon le modèle DISC. Ton résultat (couleur dominante et répartition) sera visible sur ton profil par les recruteurs. Tu peux repasser le test tous les 3 mois.';
+const DISC_INTRO_TEXT = '24 questions, environ 5 minutes. Pour chaque question, choisis la proposition qui te ressemble le PLUS et celle qui te ressemble le MOINS. Il n’y a pas de bonne ou de mauvaise réponse : réponds spontanément.';
+const DISC_RESULT_NOTE = 'Ta couleur décrit ton style de communication. Elle ne remplace pas ton score de vente.';
+const DISC_CODES = new Set(['R', 'J', 'V', 'B']);
+let DISC_STATE = null;
+let DISC_QUIZ = null;
+let DISC_ANSWERS = {};
+let DISC_INDEX = 0;
+function discCode(code) { return DISC_CODES.has(code) ? code : ''; }
+function discDraftKey() { return 'sf_disc_draft_' + (USER?.id || USER?.user_id || 'anon'); }
+function saveDiscDraft() { try { localStorage.setItem(discDraftKey(), JSON.stringify({ quiz: DISC_QUIZ, answers: DISC_ANSWERS, index: DISC_INDEX })); } catch (e) {} }
+function clearDiscDraft() { try { localStorage.removeItem(discDraftKey()); } catch (e) {} }
+function readDiscDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(discDraftKey()) || 'null');
+    return draft?.quiz?.questions?.length === 24 ? draft : null;
+  } catch (e) { return null; }
+}
+function discBadge(result) {
+  if (!result) return '';
+  return `<span class="disc-badge" data-disc="${discCode(result.main_color)}"><span class="disc-dot"></span>${esc(result.badge)}</span>`;
+}
+function discBars(result) {
+  return `<div class="adn-bars">${(result?.colors || []).map(c => {
+    const pct = Math.max(0, Math.min(100, Math.round(Number(c.pct)) || 0));
+    return `<div class="adn-row" data-disc="${discCode(c.code)}"><div class="adn-l"><span class="disc-dot"></span>${esc(c.color)} · ${esc(c.name)}</div><div class="adn-tr"><div class="adn-f" style="width:${pct}%"></div></div><div class="adn-s sf">${pct}%</div></div>`;
+  }).join('')}</div>`;
+}
+function discProfiles(result) {
+  const dominantCount = String(result?.dominant || '').split('-').filter(Boolean).length;
+  return (result?.profiles || []).map((p, i) => `<section class="disc-profile" data-disc="${discCode(p.code)}">
+    <div class="disc-profile-hd"><span class="disc-dot"></span>${esc(p.color)} · ${esc(p.name)} <small>${i < dominantCount ? 'Couleur dominante' : 'Couleur secondaire'}</small></div>
+    <dl class="disc-traits"><dt>Résumé</dt><dd>${esc(p.summary)}</dd><dt>Forces en vente</dt><dd>${esc(p.strengths)}</dd><dt>Points de vigilance</dt><dd>${esc(p.watchouts)}</dd><dt>Environnement idéal</dt><dd>${esc(p.environment)}</dd><dt>Postes naturels</dt><dd>${esc(p.roles)}</dd></dl>
+  </section>`).join('');
+}
+async function loadDisc() {
+  const root = document.getElementById('disc-state');
+  root.innerHTML = '<div class="loading-state"><div class="spinner"></div></div>';
+  try {
+    DISC_STATE = await api('GET', '/disc/me');
+    const draft = DISC_STATE.can_take ? readDiscDraft() : null;
+    if (draft) {
+      DISC_QUIZ = draft.quiz; DISC_ANSWERS = draft.answers || {}; DISC_INDEX = Math.max(0, Math.min(23, Number(draft.index) || 0));
+      return renderDiscQuestion();
+    }
+    if (DISC_STATE.result) return renderDiscResult(DISC_STATE);
+    renderDiscIntro();
+  } catch (error) {
+    root.innerHTML = `<div class="empty-state"><b>Questionnaire indisponible</b><span>${esc(error.message || 'Réessaie dans un instant.')}</span><button class="btn bo bsm" type="button" onclick="loadDisc()">Réessayer</button></div>`;
+  }
+}
+function renderDiscIntro() {
+  document.getElementById('disc-state').innerHTML = `<div class="deep-adn-intro"><h2 class="sf">Découvre ta couleur</h2><p>${esc(DISC_INFO_TEXT)}</p><p>${esc(DISC_INTRO_TEXT)}</p><button class="btn bp" type="button" id="disc-start-btn" onclick="startDisc()">Commencer</button><div class="form-feedback" id="disc-feedback" role="status"></div></div>`;
+}
+async function startDisc() {
+  setBtn('disc-start-btn', true);
+  try {
+    DISC_QUIZ = await api('GET', '/disc/questionnaire');
+    DISC_ANSWERS = {}; DISC_INDEX = 0;
+    saveDiscDraft();
+    renderDiscQuestion();
+  } catch (error) {
+    setBtn('disc-start-btn', false, 'Commencer');
+    setFeedback('disc-feedback', error.message || 'Questionnaire indisponible', true);
+  }
+}
+function discQuestionComplete(questionId) {
+  const answer = DISC_ANSWERS[questionId] || {};
+  return Boolean(answer.plus && answer.moins && answer.plus !== answer.moins);
+}
+function renderDiscQuestion() {
+  const questions = DISC_QUIZ?.questions || [];
+  const question = questions[DISC_INDEX];
+  if (!question) return renderDiscIntro();
+  const answer = DISC_ANSWERS[question.id] || {};
+  const done = discQuestionComplete(question.id);
+  const last = DISC_INDEX === questions.length - 1;
+  document.getElementById('disc-state').innerHTML = `<div class="deep-adn-progress"><span>${DISC_INDEX + 1} / ${questions.length}</span><span>Environ 5 minutes</span></div><div class="test-pb"><div class="test-pf" style="width:${((DISC_INDEX + 1) / questions.length) * 100}%"></div></div><section class="deep-adn-question"><div class="page-kicker">Question ${DISC_INDEX + 1}</div><h2 class="sf">${esc(question.text)}</h2><p class="disc-legend">Choisis la proposition qui te ressemble le PLUS et celle qui te ressemble le MOINS.</p><div class="disc-opts">${question.options.map(option => {
+    const isPlus = answer.plus === option.id;
+    const isMoins = answer.moins === option.id;
+    return `<div class="disc-opt${isPlus ? ' is-plus' : ''}${isMoins ? ' is-moins' : ''}"><span class="ot">${esc(option.text)}</span><div class="disc-picks" role="group" aria-label="${esc(option.text)}"><button class="disc-pick is-plus${isPlus ? ' on' : ''}" type="button" aria-pressed="${isPlus}" data-q="${esc(question.id)}" data-o="${esc(option.id)}" onclick="pickDisc(this,'plus')">+ Plus</button><button class="disc-pick is-moins${isMoins ? ' on' : ''}" type="button" aria-pressed="${isMoins}" data-q="${esc(question.id)}" data-o="${esc(option.id)}" onclick="pickDisc(this,'moins')">− Moins</button></div></div>`;
+  }).join('')}</div><div class="step-nav"><button class="btn bo" type="button" onclick="moveDisc(-1)" ${DISC_INDEX === 0 ? 'disabled' : ''}>Retour</button>${last ? `<button class="btn bp" type="button" id="disc-submit-btn" onclick="submitDisc()" ${done ? '' : 'disabled'}>Voir mon résultat</button>` : `<button class="btn bp" type="button" onclick="moveDisc(1)" ${done ? '' : 'disabled'}>Continuer</button>`}</div><div class="form-feedback" id="disc-feedback" role="status"></div></section>`;
+}
+function pickDisc(button, side) {
+  const questionId = button.dataset.q;
+  const optionId = button.dataset.o;
+  const answer = { ...(DISC_ANSWERS[questionId] || {}) };
+  const other = side === 'plus' ? 'moins' : 'plus';
+  if (answer[other] === optionId) {
+    renderDiscQuestion();
+    return setFeedback('disc-feedback', 'Choisis deux propositions différentes.', true);
+  }
+  answer[side] = answer[side] === optionId ? '' : optionId;
+  DISC_ANSWERS[questionId] = answer;
+  saveDiscDraft();
+  renderDiscQuestion();
+}
+function moveDisc(delta) {
+  const question = DISC_QUIZ?.questions?.[DISC_INDEX];
+  if (delta > 0 && question && !discQuestionComplete(question.id)) return setFeedback('disc-feedback', 'Choisis une proposition PLUS et une proposition MOINS.', true);
+  DISC_INDEX = Math.max(0, Math.min((DISC_QUIZ?.questions?.length || 1) - 1, DISC_INDEX + delta));
+  saveDiscDraft();
+  renderDiscQuestion();
+  window.scrollTo(0, 0);
+}
+async function submitDisc() {
+  const questions = DISC_QUIZ?.questions || [];
+  const missing = questions.findIndex(q => !discQuestionComplete(q.id));
+  if (missing !== -1) { DISC_INDEX = missing; renderDiscQuestion(); return setFeedback('disc-feedback', 'Réponds aux 24 questions pour obtenir ton résultat.', true); }
+  setBtn('disc-submit-btn', true);
+  try {
+    const answers = questions.map(q => ({ question_id: q.id, plus_option_id: DISC_ANSWERS[q.id].plus, moins_option_id: DISC_ANSWERS[q.id].moins }));
+    DISC_STATE = await api('POST', '/disc', { answers });
+    clearDiscDraft();
+    renderDiscResult(DISC_STATE);
+    window.scrollTo(0, 0);
+  } catch (error) {
+    setBtn('disc-submit-btn', false, 'Voir mon résultat');
+    setFeedback('disc-feedback', error.message || 'Résultat non enregistré', true);
+  }
+}
+function renderDiscResult(state) {
+  const result = state?.result;
+  if (!result) return renderDiscIntro();
+  const retake = state.can_take
+    ? '<button class="btn bo" type="button" onclick="startDisc()" id="disc-start-btn">Repasser le test</button>'
+    : `<p class="disc-note">Tu pourras repasser le test à partir du ${esc(new Date(state.next_eligible_at).toLocaleDateString('fr-FR'))}.</p>`;
+  document.getElementById('disc-state').innerHTML = `<div class="deep-adn-result"><div><div class="page-kicker">Ton résultat</div><h2 class="sf">Profil « ${esc(result.profile_label)} »</h2></div><div class="disc-summary">${discBadge(result)}</div>${discBars(result)}<p class="disc-note">${esc(DISC_RESULT_NOTE)}</p>${discProfiles(result)}<div class="disc-actions"><button class="btn bp" type="button" onclick="shareDiscColor()">Partager ma couleur</button><button class="btn bo" type="button" onclick="go('profile')">Voir mon profil</button></div>${retake}<div class="form-feedback" id="disc-feedback" role="status"></div></div>`;
+}
+async function loadProfileDisc() {
+  const root = document.getElementById('prof-disc');
+  if (!root) return;
+  try {
+    DISC_STATE = await api('GET', '/disc/me');
+    const result = DISC_STATE.result;
+    root.innerHTML = result
+      ? `<div class="disc-summary">${discBadge(result)}<strong>${esc(result.profile_label)}</strong></div>${discBars(result)}<p class="disc-note">${esc(DISC_RESULT_NOTE)}</p><div class="disc-actions"><button class="btn bo bsm" type="button" onclick="go('disc')">Voir le détail</button><button class="btn bp bsm" type="button" onclick="shareDiscColor()">Partager ma couleur</button></div>`
+      : '<div class="empty-state"><b>Découvre ta couleur DISC</b><span>24 questions, environ 5 minutes. Ta couleur s’affichera sur ton profil, à côté de ton score de vente.</span><button class="btn bp bsm" type="button" onclick="go(\'disc\')">Passer le test</button></div>';
+  } catch (error) {
+    root.innerHTML = '<div class="loading-state">Couleur DISC momentanément indisponible.</div>';
+  }
+}
+// Visuel story 1080 × 1920 : couleur, nom et logo SwipSales.
+function cssToken(name, fallback) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text).split(' ');
+  let line = '';
+  for (const word of words) {
+    const test = line ? line + ' ' + word : word;
+    if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line, x, y); y += lineHeight; line = word; }
+    else line = test;
+  }
+  if (line) ctx.fillText(line, x, y);
+  return y + lineHeight;
+}
+async function shareDiscColor() {
+  const result = DISC_STATE?.result;
+  if (!result) return toast('Passe le test pour partager ta couleur');
+  try { await Promise.all([document.fonts.load('800 120px Sora'), document.fonts.load('600 40px Inter')]); } catch (e) {}
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080; canvas.height = 1920;
+  const ctx = canvas.getContext('2d');
+  const ink = cssToken('--ink', '#091422');
+  const white = cssToken('--on-color', '#FFFFFF');
+  const muted = cssToken('--on-dark-muted', '#9FB0C8');
+  const main = result.colors.find(c => c.code === result.main_color) || result.colors[0];
+  ctx.fillStyle = ink; ctx.fillRect(0, 0, 1080, 1920);
+  ctx.fillStyle = main.hex; ctx.beginPath(); ctx.arc(540, 640, 230, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = white; ctx.font = '800 64px Sora, sans-serif'; ctx.fillText('SwipSales', 540, 190);
+  ctx.fillStyle = muted; ctx.font = '600 40px Inter, sans-serif'; ctx.fillText('Ma couleur de vendeur', 540, 300);
+  ctx.fillStyle = white; ctx.font = '800 120px Sora, sans-serif'; ctx.fillText(result.dominant_label, 540, 1030);
+  ctx.font = '700 64px Sora, sans-serif'; ctx.fillText(result.profiles?.[0]?.name || main.name, 540, 1120);
+  ctx.fillStyle = muted; ctx.font = '500 40px Inter, sans-serif';
+  let y = wrapCanvasText(ctx, result.profiles?.[0]?.summary || '', 540, 1220, 860, 54);
+  y += 40;
+  ctx.textAlign = 'left';
+  for (const color of result.colors) {
+    ctx.fillStyle = white; ctx.font = '600 36px Inter, sans-serif'; ctx.fillText(color.color, 140, y);
+    ctx.textAlign = 'right'; ctx.fillText(`${color.pct} %`, 940, y); ctx.textAlign = 'left';
+    ctx.fillStyle = cssToken('--ink-raised', '#13213A'); ctx.fillRect(140, y + 18, 800, 16);
+    ctx.fillStyle = color.hex; ctx.fillRect(140, y + 18, Math.round(8 * color.pct), 16);
+    y += 92;
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = muted; ctx.font = '600 34px Inter, sans-serif';
+  ctx.fillText('Et toi, tu es de quelle couleur ? swipsales.fr', 540, 1820);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) return toast('Visuel non généré');
+  const file = new File([blob], 'ma-couleur-swipsales.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Ma couleur SwipSales' }); return; }
+    catch (e) { if (e?.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = file.name;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast('Visuel téléchargé : publie-le en story');
+}
+
+// ------------------------------------------------------------
+// PITCH VIDÉO (10 à 60 secondes, facultatif)
+// ------------------------------------------------------------
+const PV_PROMPTS = ['Qui es-tu, en une phrase ?', 'Ta plus belle vente : raconte-la en 20 secondes.', 'Qu’est-ce que tu cherches maintenant ?'];
+const PV_MIN_S = 10;
+const PV_MAX_S = 60;
+const PV_MAX_BYTES = 100 * 1024 * 1024;
+const PV_DURATION_MESSAGE = 'Ta vidéo doit durer entre 10 et 60 secondes.';
+let PV_VIDEO = null;
+let PV_STREAM = null;
+let PV_RECORDER = null;
+let PV_CHUNKS = [];
+let PV_TICK = null;
+let PV_STARTED = 0;
+let PV_DRAFT = null;
+let PV_VISIBILITY = 'after_match';
+let PV_DISCARD = false;
+function pvVisibilityLabel(value) { return value === 'all' ? 'Visible par tous les recruteurs' : 'Visible seulement après un match'; }
+function pvVisibilityChips(current, handler) {
+  return ['all', 'after_match'].map(value => `<button class="form-chip${current === value ? ' on' : ''}" type="button" onclick="${handler}('${value}')">${value === 'all' ? 'Tous les recruteurs' : 'Seulement après un match'}</button>`).join('');
+}
+async function loadProfileVideo() {
+  try {
+    const data = await api('GET', '/pitch-video/me');
+    PV_VIDEO = data?.video || null;
+  } catch (error) { PV_VIDEO = null; }
+  renderProfileVideo();
+}
+async function refreshVideoNudge() {
+  const nudge = document.getElementById('video-nudge');
+  if (!nudge) return;
+  try {
+    const data = await api('GET', '/pitch-video/me');
+    PV_VIDEO = data?.video || null;
+    nudge.hidden = Boolean(PV_VIDEO);
+  } catch (error) { nudge.hidden = true; }
+}
+function renderProfileVideo() {
+  const root = document.getElementById('prof-video');
+  const chip = document.getElementById('prof-video-chip');
+  const nudge = document.getElementById('video-nudge');
+  if (nudge) nudge.hidden = Boolean(PV_VIDEO);
+  if (!root) return;
+  if (!PV_VIDEO) {
+    chip.hidden = true;
+    root.innerHTML = '<div class="empty-state"><b>Ajoute ton pitch vidéo</b><span>Montre comment tu parles, pas seulement ce que tu as fait. 60 secondes pour te présenter.</span><div class="disc-actions"><button class="btn bp bsm" type="button" onclick="openPitchRecorder()">Filmer mon pitch</button><button class="btn bo bsm" type="button" onclick="document.getElementById(\'video-file-prof\').click()">Importer une vidéo</button></div></div>';
+    return;
+  }
+  const reported = PV_VIDEO.status === 'reported';
+  chip.hidden = false;
+  chip.className = 'chip ' + (reported ? 'chip-a' : 'chip-g');
+  chip.innerHTML = `<span class="chip-dot"></span>${reported ? 'En vérification' : 'En ligne'}`;
+  root.innerHTML = `<div class="pv-wrap"><video class="pv-player" id="prof-video-player" controls muted playsinline preload="none"></video><div class="pv-meta"><span>${esc(String(Math.round(Number(PV_VIDEO.duration_s) || 0)))} s</span><span aria-hidden="true">·</span><span>${esc(pvVisibilityLabel(PV_VIDEO.visibility))}</span></div>${reported ? '<p class="disc-note">Un recruteur a signalé ta vidéo : elle est masquée en attendant sa vérification par notre équipe.</p>' : ''}<fieldset class="prefs-block"><legend class="prefs-label">Qui peut voir ta vidéo ?</legend><div class="form-chips">${pvVisibilityChips(PV_VIDEO.visibility, 'changePitchVisibility')}</div></fieldset><div class="disc-actions"><button class="btn bo bsm" type="button" onclick="openPitchRecorder()">Refaire mon pitch</button><button class="btn bdanger bsm" type="button" onclick="deletePitchVideo()">Supprimer</button></div></div>`;
+  const player = document.getElementById('prof-video-player');
+  if (PV_VIDEO.thumbnail_url && isHttpUrl(PV_VIDEO.thumbnail_url)) player.poster = PV_VIDEO.thumbnail_url;
+  if (PV_VIDEO.url && isHttpUrl(PV_VIDEO.url)) player.src = PV_VIDEO.url;
+}
+function isHttpUrl(value) {
+  try { return ['https:', 'http:'].includes(new URL(String(value)).protocol); } catch (e) { return false; }
+}
+async function changePitchVisibility(visibility) {
+  if (!PV_VIDEO || PV_VIDEO.visibility === visibility) return;
+  try {
+    const data = await api('PATCH', '/pitch-video/me', { visibility });
+    PV_VIDEO = data.video;
+    renderProfileVideo();
+    toast(pvVisibilityLabel(visibility));
+  } catch (error) { toast(error.message || 'Visibilité non modifiée'); }
+}
+async function deletePitchVideo() {
+  if (!confirm('Supprimer ton pitch vidéo ? La vidéo est effacée tout de suite.')) return;
+  try {
+    await api('DELETE', '/pitch-video/me');
+    PV_VIDEO = null;
+    renderProfileVideo();
+    toast('Pitch vidéo supprimé');
+  } catch (error) { toast(error.message || 'Suppression impossible'); }
+}
+function pvShowStep(step) {
+  document.getElementById('pv-record-step').hidden = step !== 'record';
+  document.getElementById('pv-review-step').hidden = step !== 'review';
+  document.getElementById('pv-step-chip').textContent = step === 'record' ? 'Étape 1 / 2' : 'Étape 2 / 2';
+}
+function pvStopCamera() {
+  if (PV_STREAM) PV_STREAM.getTracks().forEach(track => track.stop());
+  PV_STREAM = null;
+  const live = document.getElementById('pv-live');
+  if (live) live.srcObject = null;
+}
+function pvResetRecorderUi() {
+  clearInterval(PV_TICK); PV_TICK = null;
+  document.getElementById('pv-timer').classList.remove('on');
+  document.getElementById('pv-timer-v').textContent = '0:00 / 1:00';
+  document.getElementById('pv-prompt').hidden = true;
+  const btn = document.getElementById('pv-rec-btn');
+  btn.textContent = 'Démarrer l’enregistrement';
+  btn.disabled = !PV_STREAM;
+}
+async function pvStartCamera() {
+  setFeedback('pv-record-feedback', '');
+  pvStopCamera();
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+    pvResetRecorderUi();
+    return setFeedback('pv-record-feedback', 'L’enregistrement n’est pas possible sur ce navigateur. Importe une vidéo à la place.', true);
+  }
+  try {
+    PV_STREAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 } }, audio: true });
+    document.getElementById('pv-live').srcObject = PV_STREAM;
+  } catch (error) {
+    PV_STREAM = null;
+    setFeedback('pv-record-feedback', 'Caméra indisponible. Autorise l’accès à la caméra et au micro, ou importe une vidéo.', true);
+  }
+  pvResetRecorderUi();
+}
+function openPitchRecorder() {
+  PV_DRAFT = null;
+  PV_VISIBILITY = PV_VIDEO?.visibility || 'after_match';
+  document.getElementById('video-ov').classList.add('on');
+  pvShowStep('record');
+  pvStartCamera();
+}
+function closePitchRecorder() {
+  if (PV_RECORDER && PV_RECORDER.state !== 'inactive') { PV_DISCARD = true; PV_RECORDER.stop(); }
+  pvStopCamera();
+  clearInterval(PV_TICK); PV_TICK = null;
+  pvClearDraft();
+  document.getElementById('video-ov').classList.remove('on');
+}
+function pvClearDraft() {
+  const review = document.getElementById('pv-review');
+  if (review?.src?.startsWith('blob:')) URL.revokeObjectURL(review.src);
+  if (review) review.removeAttribute('src');
+  PV_DRAFT = null;
+}
+function pvRecorderMime() {
+  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  return types.find(type => MediaRecorder.isTypeSupported?.(type)) || '';
+}
+function pvFormat(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+function togglePitchRecording() {
+  if (PV_RECORDER && PV_RECORDER.state === 'recording') { PV_RECORDER.stop(); return; }
+  if (!PV_STREAM) return;
+  setFeedback('pv-record-feedback', '');
+  const mimeType = pvRecorderMime();
+  PV_CHUNKS = [];
+  PV_DISCARD = false;
+  try {
+    PV_RECORDER = new MediaRecorder(PV_STREAM, mimeType ? { mimeType, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 });
+  } catch (error) {
+    return setFeedback('pv-record-feedback', 'L’enregistrement n’est pas possible sur ce navigateur. Importe une vidéo à la place.', true);
+  }
+  PV_RECORDER.ondataavailable = event => { if (event.data?.size) PV_CHUNKS.push(event.data); };
+  PV_RECORDER.onstop = pvFinishRecording;
+  PV_RECORDER.start(1000);
+  PV_STARTED = Date.now();
+  document.getElementById('pv-rec-btn').textContent = 'Arrêter';
+  document.getElementById('pv-timer').classList.add('on');
+  document.getElementById('pv-prompt').hidden = false;
+  const tick = () => {
+    const elapsed = (Date.now() - PV_STARTED) / 1000;
+    const index = Math.min(PV_PROMPTS.length - 1, Math.floor(elapsed / 20));
+    document.getElementById('pv-timer-v').textContent = `${pvFormat(elapsed)} / 1:00`;
+    document.getElementById('pv-prompt-n').textContent = `Question ${index + 1} / ${PV_PROMPTS.length}`;
+    document.getElementById('pv-prompt-t').textContent = PV_PROMPTS[index];
+    if (elapsed >= PV_MAX_S && PV_RECORDER?.state === 'recording') PV_RECORDER.stop();
+  };
+  tick();
+  PV_TICK = setInterval(tick, 250);
+}
+function pvFinishRecording() {
+  const duration = Math.min(PV_MAX_S, (Date.now() - PV_STARTED) / 1000);
+  const type = (PV_RECORDER?.mimeType || PV_CHUNKS[0]?.type || 'video/webm').split(';')[0];
+  const blob = new Blob(PV_CHUNKS, { type });
+  PV_RECORDER = null;
+  PV_CHUNKS = [];
+  pvResetRecorderUi();
+  if (PV_DISCARD) { PV_DISCARD = false; return; }
+  if (duration < PV_MIN_S) return setFeedback('pv-record-feedback', PV_DURATION_MESSAGE, true);
+  pvShowReview({ blob, filename: type === 'video/mp4' ? 'pitch.mp4' : 'pitch.webm', duration });
+}
+function pvReadDuration(file) {
+  return new Promise(resolve => {
+    const probe = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const done = value => { URL.revokeObjectURL(url); resolve(value); };
+    probe.preload = 'metadata';
+    probe.muted = true;
+    probe.onloadedmetadata = () => done(Number.isFinite(probe.duration) ? probe.duration : NaN);
+    probe.onerror = () => done(NaN);
+    setTimeout(() => done(NaN), 8000);
+    probe.src = url;
+  });
+}
+async function importPitchVideo(input) {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  const overlay = document.getElementById('video-ov');
+  if (!overlay.classList.contains('on')) { PV_VISIBILITY = PV_VIDEO?.visibility || 'after_match'; overlay.classList.add('on'); }
+  pvShowStep('record');
+  const report = message => { pvStartCamera().then(() => setFeedback('pv-record-feedback', message, true)); };
+  if (!/\.(mp4|mov|m4v)$/i.test(file.name) && !/^video\/(mp4|quicktime)$/.test(file.type)) return report('Format non pris en charge. Utilise une vidéo MP4 ou MOV.');
+  if (file.size > PV_MAX_BYTES) return report('Vidéo trop lourde (100 Mo maximum).');
+  const duration = await pvReadDuration(file);
+  if (Number.isFinite(duration) && (duration < PV_MIN_S || duration > PV_MAX_S + 0.6)) return report(PV_DURATION_MESSAGE);
+  pvShowReview({ blob: file, filename: file.name, duration: Number.isFinite(duration) ? duration : 0 });
+}
+function pvShowReview(draft) {
+  pvStopCamera();
+  pvClearDraft();
+  PV_DRAFT = draft;
+  setBtn('pv-send-btn', false, 'Envoyer mon pitch');
+  const review = document.getElementById('pv-review');
+  review.src = URL.createObjectURL(draft.blob);
+  document.getElementById('pv-review-meta').textContent = draft.duration ? `Durée : ${Math.round(draft.duration)} s · Revois ta vidéo avant de l’envoyer.` : 'Revois ta vidéo avant de l’envoyer.';
+  document.getElementById('pv-consent').checked = false;
+  pickPitchVisibility(PV_VISIBILITY);
+  setFeedback('pv-review-feedback', '');
+  pvShowStep('review');
+  refreshPitchSend();
+}
+function pickPitchVisibility(value) {
+  PV_VISIBILITY = value === 'all' ? 'all' : 'after_match';
+  document.querySelectorAll('#pv-visibility .form-chip').forEach(chip => chip.classList.toggle('on', chip.dataset.visibility === PV_VISIBILITY));
+}
+function refreshPitchSend() {
+  document.getElementById('pv-send-btn').disabled = !document.getElementById('pv-consent').checked || !PV_DRAFT;
+}
+function redoPitchVideo() {
+  pvClearDraft();
+  pvShowStep('record');
+  pvStartCamera();
+}
+// Vignette prise dans la vidéo (utilisée si le serveur ne peut pas en générer une).
+function pvThumbnail(blob) {
+  return new Promise(resolve => {
+    const video = document.createElement('video');
+    const url = URL.createObjectURL(blob);
+    let finished = false;
+    const done = value => { if (finished) return; finished = true; URL.revokeObjectURL(url); resolve(value); };
+    video.muted = true; video.playsInline = true; video.preload = 'auto';
+    video.onloadeddata = () => { video.currentTime = Math.min(1, (video.duration || 2) / 2); };
+    video.onseeked = () => {
+      try {
+        const ratio = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 9 / 16;
+        const canvas = document.createElement('canvas');
+        canvas.height = 480; canvas.width = Math.round(480 * ratio);
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(done, 'image/jpeg', 0.8);
+      } catch (e) { done(null); }
+    };
+    video.onerror = () => done(null);
+    setTimeout(() => done(null), 5000);
+    video.src = url;
+  });
+}
+async function sendPitchVideo() {
+  if (!PV_DRAFT) return;
+  if (!document.getElementById('pv-consent').checked) return setFeedback('pv-review-feedback', 'Coche la case de consentement pour envoyer ta vidéo.', true);
+  setBtn('pv-send-btn', true);
+  setFeedback('pv-review-feedback', 'Envoi en cours… garde cette page ouverte.');
+  try {
+    const thumbnail = await pvThumbnail(PV_DRAFT.blob).catch(() => null);
+    const fd = new FormData();
+    fd.append('consent', 'true');
+    fd.append('visibility', PV_VISIBILITY);
+    fd.append('duration', String(PV_DRAFT.duration || 0));
+    fd.append('video', PV_DRAFT.blob, PV_DRAFT.filename);
+    if (thumbnail) fd.append('thumbnail', thumbnail, 'vignette.jpg');
+    const data = await apiUp('/pitch-video', fd);
+    PV_VIDEO = data.video;
+    closePitchRecorder();
+    renderProfileVideo();
+    toast(data.message || 'Ton pitch est en ligne. Tu peux le modifier ou le supprimer depuis ton profil.');
+  } catch (error) {
+    setBtn('pv-send-btn', false, 'Envoyer mon pitch');
+    refreshPitchSend();
+    setFeedback('pv-review-feedback', error.message || 'Envoi impossible', true);
+  }
 }
 
 const CUSTOM_TEST_STEPS = ['ts-jobs', 'ts-primary', 'ts-huntfarm', 'ts-profileq1', 'ts-profileq2'];
@@ -3048,6 +3608,8 @@ async function loadProfile() {
     const [p, abo, stats] = await Promise.all([api('GET', '/candidats/profil'), api('GET', '/abonnements/current'), api('GET', '/candidats/stats')]);
     renderProfile({...p, ...stats}, abo);
   } catch(e) {}
+  loadProfileDisc();
+  loadProfileVideo();
 }
 function profileCompleteness(p) {
   const hasPhoto = Boolean(p.avatar_url || PROFILE_AVATAR_URL);

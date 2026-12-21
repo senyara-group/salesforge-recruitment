@@ -1061,3 +1061,68 @@ button.kpi:hover { background: var(--surface-tint); }
 
 /* Coach sur ordinateur : la conversation occupe la hauteur de l’écran (après la règle de base ci-dessus) */
 @media (min-width: 1024px) { .coach-conversation { height: max(560px, calc(100dvh - 250px)); } }
+
+/* =====================================================================
+   Questionnaire DISC en couleurs (spécification du 14/12/2026)
+   La couleur sert uniquement de pastille ou de barre : le texte reste en encre.
+   Conteneurs du test : réutilisent .deep-adn-shell / -state / -intro / -question / -result.
+   ===================================================================== */
+[data-disc="R"] { --disc: var(--disc-r); }
+[data-disc="J"] { --disc: var(--disc-j); }
+[data-disc="V"] { --disc: var(--disc-v); }
+[data-disc="B"] { --disc: var(--disc-b); }
+.disc-dot { width: 10px; height: 10px; border-radius: var(--rad-pill); background: var(--disc, var(--bd2)); flex-shrink: 0; }
+.disc-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 10px; border-radius: var(--rad-pill); border: 1px solid var(--bd); background: var(--w); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.3; }
+.adn-row[data-disc] .adn-f { background: var(--disc); }
+.adn-row[data-disc] .adn-s { color: var(--ink); }
+.adn-row[data-disc] .adn-l { flex-direction: row; align-items: center; gap: var(--sp-2); }
+.disc-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.disc-summary strong { font-family: var(--font-display); font-size: var(--fs-lg); }
+.disc-note { margin: 0; font-size: var(--fs-sm); color: var(--ink3); line-height: 1.5; }
+.disc-profile { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--bd); border-left: 4px solid var(--disc, var(--bd)); border-radius: var(--rad); background: var(--surface-sunken); }
+.disc-profile-hd { display: flex; align-items: center; gap: var(--sp-2); font-family: var(--font-display); font-weight: 700; font-size: var(--fs-md); }
+.disc-profile-hd small { font-family: var(--font-body); font-weight: 600; font-size: var(--fs-xs); color: var(--ink3); }
+.disc-traits { margin: 0; display: grid; gap: var(--sp-2); }
+.disc-traits dt { font-size: var(--fs-xs); font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; }
+.disc-traits dd { margin: 0 0 var(--sp-1); font-size: var(--fs-md); color: var(--ink2); line-height: 1.5; }
+.disc-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* Une question : 4 propositions, chacune avec un choix PLUS et un choix MOINS */
+.disc-legend { margin: 0; font-size: var(--fs-sm); color: var(--ink3); }
+.disc-opts { display: flex; flex-direction: column; gap: var(--sp-2); }
+.disc-opt { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--bd); border-radius: var(--rad); background: var(--w); }
+.disc-opt.is-plus { border-color: var(--g); box-shadow: inset 0 0 0 1px var(--g); }
+.disc-opt.is-moins { border-color: var(--r); box-shadow: inset 0 0 0 1px var(--r); }
+.disc-picks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.disc-pick { min-height: var(--tap); border: 1px solid var(--bd); border-radius: var(--rad-s); background: var(--w); color: var(--ink2); font: 600 var(--fs-sm) var(--font-body); cursor: pointer; }
+.disc-pick:focus-visible { outline: 2px solid var(--b); outline-offset: 2px; }
+.disc-pick.is-plus.on { background: var(--gs); border-color: var(--g); color: var(--gt); }
+.disc-pick.is-moins.on { background: var(--rs); border-color: var(--r); color: var(--rt); }
+@media (min-width: 720px) {
+  .disc-opt { flex-direction: row; align-items: center; }
+  .disc-opt .ot { flex: 1; }
+  .disc-picks { grid-template-columns: repeat(2, 120px); }
+}
+
+/* =====================================================================
+   Pitch vidéo candidat
+   ===================================================================== */
+.pv-player { width: 100%; max-height: var(--video-max-h); aspect-ratio: 9 / 16; object-fit: contain; border-radius: var(--rad); background: var(--ink); }
+.pv-wrap { display: flex; flex-direction: column; gap: var(--sp-3); }
+.pv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--ink3); }
+.pv-locked { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: 1px dashed var(--bd2); border-radius: var(--rad); background: var(--surface-sunken); font-size: var(--fs-sm); color: var(--ink2); }
+.pv-locked svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+/* Enregistrement : aperçu caméra, question affichée et minuteur */
+.pv-stage { position: relative; width: 100%; max-height: var(--video-max-h); aspect-ratio: 9 / 16; border-radius: var(--rad); overflow: hidden; background: var(--ink); align-self: center; }
+.pv-stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-stage video.is-mirrored { transform: scaleX(-1); }
+.pv-prompt { position: absolute; left: var(--sp-3); right: var(--sp-3); bottom: var(--sp-3); padding: var(--sp-3); border-radius: var(--rad-s); background: var(--overlay); color: var(--on-color); font: 600 var(--fs-md) var(--font-body); line-height: 1.4; }
+.pv-prompt small { display: block; font-size: var(--fs-xs); color: var(--on-dark-muted); font-weight: 600; margin-bottom: 2px; }
+.pv-timer { position: absolute; top: var(--sp-3); left: var(--sp-3); display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--rad-pill); background: var(--overlay); color: var(--on-color); font: 700 var(--fs-sm) var(--font-display); }
+.pv-timer .chip-dot { background: var(--r); }
+.pv-timer:not(.on) .chip-dot { background: var(--on-dark-muted); }
+@media (prefers-reduced-motion: no-preference) { .pv-timer.on .chip-dot { animation: pv-blink 1s steps(2, start) infinite; } }
+@keyframes pv-blink { to { visibility: hidden; } }
+@media (min-width: 720px) { .pv-stage, .pv-player { max-width: 300px; } }
+.swipe-card .pv-player { max-height: var(--video-card-max-h); width: auto; max-width: 100%; align-self: flex-start; }
+fieldset.prefs-block { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend.prefs-label { padding: 0; margin-bottom: 6px; }

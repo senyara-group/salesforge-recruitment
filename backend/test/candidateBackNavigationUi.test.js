@@ -134,6 +134,7 @@ test('NAV_STACK comportemental : home→cv→coach puis retours sans boucle', ()
     loadCandidatures: noop,
     loadAdnConsent: noop,
     loadDeepAdn: noop,
+    loadDisc: noop,
     loadMessages: noop,
     loadProfile: noop,
     loadCVTool: noop,

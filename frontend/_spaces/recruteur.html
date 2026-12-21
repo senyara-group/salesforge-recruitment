@@ -595,6 +595,7 @@
       <div class="mstat"><div class="mstat-v sf" id="cov-score">—</div><div class="mstat-l">Score ADN</div></div>
     </div>
     <div class="cov-tags" id="cov-tags"></div>
+    <div class="pv-wrap" id="cov-extras" hidden></div>
     <div class="candidate-workflow">
       <div><span>Offre concernée</span><strong id="cov-offer">—</strong></div>
       <label for="cov-status">Étape de la candidature</label>
@@ -1798,6 +1799,8 @@ function buildCandCard(c) {
           ${c.anon ? '<span class="cand-fact"><svg viewBox="0 0 24 24" width="10" height="10" style="stroke:currentColor;fill:none;stroke-width:2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Anonyme</span>' : ''}
           ${showRankFact ? `<span class="cand-fact">${esc(rankLabel)}</span>` : ''}
           ${c.adn_type ? `<span class="cand-fact">${esc(c.adn_type)}</span>` : ''}
+          ${c.disc ? `<span class="cand-fact" data-disc="${discCode(c.disc.main_color)}"><span class="disc-dot"></span>${esc(c.disc.badge)}</span>` : ''}
+          ${c.pitch_video ? '<span class="cand-fact"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:2.5;flex:none"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Pitch vidéo</span>' : ''}
           ${typeof c.location === 'string' && c.location.trim() ? `<span class="cand-fact cand-fact-location" title="${esc(c.location)}"><svg viewBox="0 0 24 24" width="10" height="10" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:2.5;flex:none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(c.location)}</span></span>` : ''}
         </div>
       </div>
@@ -1812,6 +1815,7 @@ function buildCandCard(c) {
       </div>
       ${skills.length ? `<div class="cand-skills">${skills.map(s => `<span class="cand-skill">${esc(s)}</span>`).join('')}</div>` : ''}
       ${candDocs(c)}
+      ${pitchVideoBlock(c.pitch_video)}
       <div class="cand-mid">
         <div class="cand-adn-section">
           <div class="cand-adn-hd">
@@ -1819,6 +1823,7 @@ function buildCandCard(c) {
             <div class="cand-adn-score sf">${esc(String(c.adn_score ?? '—'))}<span class="cand-adn-score-u">/100</span></div>
           </div>
           <div class="cand-adn-bars">${(c.axes || []).map(a => `<div class="cadn-row"><div class="cadn-l">${esc(a.l)}</div><div class="cadn-tr"><div class="cadn-f" style="width:${Number(a.v) || 0}%"></div></div><div class="cadn-v sf">${esc(String(a.v))}</div></div>`).join('')}</div>
+          ${c.disc ? discRecruiterBlock(c.disc) : ''}
         </div>
         <div class="cand-pitch">
           <div class="cand-pitch-hd">
@@ -1851,7 +1856,70 @@ function buildCandCard(c) {
   } else {
     avatarEl.textContent = c.initiales || 'SF';
   }
+  mountPitchVideo(d, c.pitch_video);
   attachDrag(d, c); return d;
+}
+// ------------------------------------------------------------
+// COULEUR DISC ET PITCH VIDÉO DU CANDIDAT
+// La couleur est affichée, jamais utilisée pour filtrer ou trier.
+// ------------------------------------------------------------
+const DISC_RECRUITER_NOTE = 'La couleur DISC indique un style de communication, pas une compétence. Elle ne doit pas servir de critère unique de sélection.';
+function discCode(code) { return ['R', 'J', 'V', 'B'].includes(code) ? code : ''; }
+function discRecruiterBlock(disc, withBars = false) {
+  const bars = withBars ? `<div class="adn-bars">${(disc.colors || []).map(col => {
+    const pct = Math.max(0, Math.min(100, Math.round(Number(col.pct)) || 0));
+    return `<div class="adn-row" data-disc="${discCode(col.code)}"><div class="adn-l"><span class="disc-dot"></span>${esc(col.color)} · ${esc(col.name)}</div><div class="adn-tr"><div class="adn-f" style="width:${pct}%"></div></div><div class="adn-s sf">${pct}%</div></div>`;
+  }).join('')}</div>` : '';
+  return `<div class="disc-summary"><span class="disc-badge" data-disc="${discCode(disc.main_color)}"><span class="disc-dot"></span>${esc(disc.badge)}</span><strong>${esc(disc.profile_label)}</strong></div>${bars}<p class="disc-note">${esc(DISC_RECRUITER_NOTE)}</p>`;
+}
+function pitchVideoBlock(video) {
+  if (!video) return '';
+  if (video.state !== 'available') {
+    return '<div class="pv-locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Pitch vidéo disponible après le match</div>';
+  }
+  return `<div class="pv-wrap"><video class="pv-player" controls muted playsinline preload="none"></video><div class="pv-meta"><span>Pitch vidéo · ${esc(String(Math.round(Number(video.duration_s) || 0)))} s</span><button class="link-danger" type="button" data-video-id="${esc(String(video.id || ''))}" onclick="reportPitchVideo(this)">Signaler</button></div></div>`;
+}
+function isHttpOrHttpsUrl(value) {
+  try { return ['https:', 'http:'].includes(new URL(String(value)).protocol); } catch (e) { return false; }
+}
+function mountPitchVideo(root, video) {
+  const player = root.querySelector('.pv-player');
+  if (!player || video?.state !== 'available') return;
+  if (isHttpOrHttpsUrl(video.thumbnail_url)) player.poster = video.thumbnail_url;
+  if (isHttpOrHttpsUrl(video.url)) player.src = video.url;
+}
+async function loadCandidateExtras(candidatId) {
+  const root = document.getElementById('cov-extras');
+  root.hidden = true;
+  root.replaceChildren();
+  if (!candidatId) return;
+  const id = encodeURIComponent(candidatId);
+  const [disc, video] = await Promise.all([
+    api('GET', '/disc/candidat/' + id).catch(() => null),
+    api('GET', '/pitch-video/candidat/' + id).catch(() => null),
+  ]);
+  if (CURRENT_PIPELINE_CANDIDATE?.candidat_id !== candidatId) return;
+  const html = (disc?.result ? discRecruiterBlock(disc.result, true) : '') + pitchVideoBlock(video?.video);
+  if (!html) return;
+  root.innerHTML = html;
+  mountPitchVideo(root, video?.video);
+  root.hidden = false;
+}
+async function reportPitchVideo(button) {
+  const videoId = button?.dataset?.videoId;
+  if (!videoId) return;
+  const reason = prompt('Pourquoi signalez-vous cette vidéo ? (facultatif)');
+  if (reason === null) return;
+  button.disabled = true;
+  try {
+    const result = await api('POST', '/pitch-video/' + encodeURIComponent(videoId) + '/signaler', { reason });
+    const wrap = button.closest('.pv-wrap');
+    if (wrap) wrap.outerHTML = '<div class="pv-locked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Vidéo signalée : masquée en attendant sa vérification.</div>';
+    toast(result?.message || 'Vidéo signalée');
+  } catch (error) {
+    button.disabled = false;
+    toast(error.message || 'Signalement impossible');
+  }
 }
 function cltSwitch(btn, id) {
   const card = btn.closest('.cand-letter');
@@ -1862,7 +1930,7 @@ function cltSwitch(btn, id) {
 function attachDrag(card, cand) {
   let sx=0,sy=0,cx=0,cy=0,on=false,pending=false,fromHeader=false;
   const top = () => document.querySelector('#deck-cards .swipe-card:last-child');
-  const isInteractive = e => e.target.closest('.clt,.clm-play,.cand-letter-tabs,.cand-doc');
+  const isInteractive = e => e.target.closest('.clt,.clm-play,.cand-letter-tabs,.cand-doc,.pv-player,.link-danger');
   const point = e => e.touches?.[0] || e.changedTouches?.[0] || e;
   const s = e => {
     if (card !== top() || isInteractive(e)) return;
@@ -2397,6 +2465,7 @@ function openPipelineCandidate(candidatureId) {
     btn.onclick = contactFromPipeline;
     note.style.display = 'none';
   }
+  loadCandidateExtras(c.candidat_id);
   document.getElementById('cand-ov').classList.add('on');
 }
 const PIPELINE_LABELS = { envoyee:'Candidature envoyée',nouveau:'À examiner',vu:'Profil consulté',contacte:'Contacté',repondu:'Réponse reçue',entretien:'Entretien',offre:'Proposition envoyée',embauche:'Recruté',refusee:'Non retenu',retiree:'Retirée' };

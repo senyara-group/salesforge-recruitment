@@ -23,6 +23,8 @@ const {
 } = require('../utils/candidateDeckQuery');
 const { readLocationText } = require('../utils/locationFilter');
 const { canonicalList } = require('../utils/jobSectorFilter');
+const { latestDiscByCandidate } = require('../utils/discStore');
+const { videoStatesForRecruiter, deleteCandidateVideos } = require('../utils/pitchVideo');
 
 // Score à partir duquel le profil est éligible à la certification SwipSales
 // (candidat-visible uniquement — jamais exposé au recruteur, voir Notes.md).
@@ -903,9 +905,22 @@ router.get('/deck', authMiddleware, requireRecruiterPlan, async (req, res) => {
     });
 
     // Enrichissement + compatibilityScore uniquement sur la page retenue.
+    // Couleur DISC et pitch vidéo : affichés sur la carte, jamais utilisés pour filtrer ou trier.
+    const pageIds = page.map((candidat) => candidat.id);
+    const [discs, videos] = await Promise.all([
+      latestDiscByCandidate(supabase, pageIds).catch(() => new Map()),
+      videoStatesForRecruiter(supabase, recruteur.id, pageIds).catch(() => new Map()),
+    ]);
     const candidates = await Promise.all(page.map(async (candidat) => {
       const profile = await withFreshCvUrl(candidat);
-      return mapCandidateDeckCard(profile, filters.matching);
+      return {
+        ...mapCandidateDeckCard(profile, filters.matching),
+        disc: discs.get(String(candidat.id)) || null,
+        // Profil anonyme en sourcing : le visage révélerait l'identité (voir ANONYMITY.md).
+        pitch_video: videos.has(String(candidat.id))
+          ? (isAnonymousCandidate(candidat) ? { state: 'after_match' } : videos.get(String(candidat.id)))
+          : null,
+      };
     }));
 
     res.json({
@@ -1023,7 +1038,11 @@ router.delete('/compte', authMiddleware, async (req, res) => {
       removeStorageFile(meta.cv_bucket || CV_BUCKET, meta.cv_path),
       removeStorageFile(meta.motivation_bucket || CV_BUCKET, meta.motivation_path),
       removeStorageFile(meta.avatar_bucket || AVATAR_BUCKET, meta.avatar_path),
+      // Pitch vidéo supprimé avec le compte (fichiers compris), résultats DISC effacés.
+      deleteCandidateVideos(supabase, candidat.id),
     ]);
+    const { error: discError } = await supabase.from('disc_results').delete().eq('candidate_id', candidat.id);
+    if (discError) return res.status(400).json({ error: discError });
 
     const { error: candidatError } = await supabase
       .from('candidats')
