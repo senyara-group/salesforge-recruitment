@@ -2393,19 +2393,37 @@ function renderDiscQuestion() {
     return `<div class="disc-opt${isPlus ? ' is-plus' : ''}${isMoins ? ' is-moins' : ''}"><span class="ot">${esc(option.text)}</span><div class="disc-picks" role="group" aria-label="${esc(option.text)}"><button class="disc-pick is-plus${isPlus ? ' on' : ''}" type="button" aria-pressed="${isPlus}" data-q="${esc(question.id)}" data-o="${esc(option.id)}" onclick="pickDisc(this,'plus')">+ Plus</button><button class="disc-pick is-moins${isMoins ? ' on' : ''}" type="button" aria-pressed="${isMoins}" data-q="${esc(question.id)}" data-o="${esc(option.id)}" onclick="pickDisc(this,'moins')">− Moins</button></div></div>`;
   }).join('')}</div><div class="step-nav"><button class="btn bo" type="button" onclick="moveDisc(-1)" ${DISC_INDEX === 0 ? 'disabled' : ''}>Retour</button>${last ? `<button class="btn bp" type="button" id="disc-submit-btn" onclick="submitDisc()" ${done ? '' : 'disabled'}>Voir mon résultat</button>` : `<button class="btn bp" type="button" onclick="moveDisc(1)" ${done ? '' : 'disabled'}>Continuer</button>`}</div><div class="form-feedback" id="disc-feedback" role="status"></div></section>`;
 }
+function refreshDiscSelection(questionId) {
+  const root = document.getElementById('disc-state');
+  const answer = DISC_ANSWERS[questionId] || {};
+  root.querySelectorAll('.disc-opt').forEach(row => {
+    const plus = row.querySelector('.disc-pick.is-plus');
+    const moins = row.querySelector('.disc-pick.is-moins');
+    const isPlus = answer.plus === plus.dataset.o;
+    const isMoins = answer.moins === moins.dataset.o;
+    row.classList.toggle('is-plus', isPlus);
+    row.classList.toggle('is-moins', isMoins);
+    plus.classList.toggle('on', isPlus);
+    moins.classList.toggle('on', isMoins);
+    plus.setAttribute('aria-pressed', String(isPlus));
+    moins.setAttribute('aria-pressed', String(isMoins));
+  });
+  const next = root.querySelector('.step-nav .btn.bp');
+  if (next) next.disabled = !discQuestionComplete(questionId);
+}
 function pickDisc(button, side) {
   const questionId = button.dataset.q;
   const optionId = button.dataset.o;
   const answer = { ...(DISC_ANSWERS[questionId] || {}) };
   const other = side === 'plus' ? 'moins' : 'plus';
   if (answer[other] === optionId) {
-    renderDiscQuestion();
     return setFeedback('disc-feedback', 'Choisis deux propositions différentes.', true);
   }
   answer[side] = answer[side] === optionId ? '' : optionId;
   DISC_ANSWERS[questionId] = answer;
   saveDiscDraft();
-  renderDiscQuestion();
+  refreshDiscSelection(questionId);
+  setFeedback('disc-feedback', '', false);
 }
 function moveDisc(delta) {
   const question = DISC_QUIZ?.questions?.[DISC_INDEX];
