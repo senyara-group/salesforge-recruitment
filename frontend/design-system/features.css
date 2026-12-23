@@ -498,6 +498,9 @@
 .profile-doc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .comp-display { display: flex; flex-wrap: wrap; gap: 6px; }
 .comp-pill { height: 28px; padding: 0 11px; border-radius: var(--rad-pill); background: var(--bs); color: var(--b2); font-size: var(--fs-sm); font-weight: 600; display: inline-flex; align-items: center; }
+#comp-accordion .comp-pill { cursor: pointer; border: 1px solid var(--bd); }
+#comp-accordion .comp-pill.on { background: var(--b2); color: #fff; border-color: var(--b2); }
+#comp-accordion .comp-pill.on::before { content: '✓'; margin-right: 5px; }
 .profile-shortcuts { grid-column: 1 / -1; }
 @media (min-width: 1024px) { .profile-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
